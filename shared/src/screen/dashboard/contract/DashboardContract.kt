@@ -1,11 +1,23 @@
 package com.eb1xnr007.calme.screen.dashboard.contract
 
+import com.eb1xnr007.calme.food.AnalysisResult
+import com.eb1xnr007.calme.food.FoodProvider
 import kotlin.time.Clock
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
 
 data class MealUiModel(val name: String, val calories: Int, val protein: Int)
+
+const val MAX_ANALYSIS_LENGTH = 300
+
+sealed interface MealAnalysis {
+    data object Idle : MealAnalysis
+
+    data class Loading(val provider: FoodProvider) : MealAnalysis
+
+    data class Complete(val provider: FoodProvider, val result: AnalysisResult) : MealAnalysis
+}
 
 data class DashboardUiState(
     val today: LocalDate = Clock.System.todayIn(TimeZone.currentSystemDefault()),
@@ -15,6 +27,7 @@ data class DashboardUiState(
             MealUiModel("โยเกิร์ตกรีก + ผลไม้", 260, 19),
             MealUiModel("ข้าวกะเพราไก่", 620, 38)
         ),
+    val analysis: MealAnalysis = MealAnalysis.Idle,
     val mealName: String = "",
     val caloriesInput: String = "",
     val proteinInput: String = "",
@@ -28,6 +41,9 @@ data class DashboardUiState(
     val consumedCalories: Int get() = meals.sumOf(MealUiModel::calories)
     val consumedProtein: Int get() = meals.sumOf(MealUiModel::protein)
     val deletingMeal: MealUiModel? get() = deletingMealIndex?.let { meals.getOrNull(it) }
+    val canAnalyze: Boolean
+        get() = isAddMealVisible && analysis !is MealAnalysis.Loading &&
+            mealName.trim().length in 1..MAX_ANALYSIS_LENGTH
     val canSaveMeal: Boolean
         get() = mealName.isNotBlank() &&
             caloriesInput.toIntOrNull()?.let { it >= 0 } == true &&
@@ -55,6 +71,12 @@ sealed interface DashboardIntent {
 
     data class UpdateProtein(val value: String) : DashboardIntent
 
+    data class AnalyzeMeal(val provider: FoodProvider) : DashboardIntent
+
+    data class AnalysisFinished(val result: AnalysisResult) : DashboardIntent
+
+    data object ApplyEstimate : DashboardIntent
+
     data object SaveMeal : DashboardIntent
 }
 
@@ -66,6 +88,7 @@ private val thaiMonths = listOf(
 )
 
 internal fun DashboardUiState.clearMealDraft() = copy(
+    analysis = MealAnalysis.Idle,
     mealName = "",
     caloriesInput = "",
     proteinInput = "",
@@ -76,6 +99,7 @@ internal fun DashboardUiState.clearMealDraft() = copy(
 internal fun DashboardUiState.openEditMeal(index: Int): DashboardUiState {
     val meal = meals.getOrNull(index) ?: return this
     return copy(
+        analysis = MealAnalysis.Idle,
         mealName = meal.name,
         caloriesInput = meal.calories.toString(),
         proteinInput = meal.protein.toString(),
