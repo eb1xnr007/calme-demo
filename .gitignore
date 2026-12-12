@@ -14,3 +14,8 @@ captures/
 **/xcuserdata/
 **/*.xcuserstate
 **/xcshareddata/WorkspaceSettings.xcsettings
+
+# Local provider credentials
+.env
+.env.*
+!.env.example

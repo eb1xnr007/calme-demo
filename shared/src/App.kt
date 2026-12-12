@@ -224,18 +224,7 @@ private fun CalMeApp(
         }
     }
     if (dashboardState.isAddMealVisible) {
-        AddMealSheet(
-            name = dashboardState.mealName,
-            calories = dashboardState.caloriesInput,
-            protein = dashboardState.proteinInput,
-            editing = dashboardState.editingMealIndex != null,
-            canSave = dashboardState.canSaveMeal,
-            onNameChange = { dashboardViewModel.onIntent(DashboardIntent.UpdateMealName(it)) },
-            onCaloriesChange = { dashboardViewModel.onIntent(DashboardIntent.UpdateCalories(it)) },
-            onProteinChange = { dashboardViewModel.onIntent(DashboardIntent.UpdateProtein(it)) },
-            onSave = { dashboardViewModel.onIntent(DashboardIntent.SaveMeal) },
-            onDismiss = { dashboardViewModel.onIntent(DashboardIntent.DismissAddMeal) }
-        )
+        AddMealSheet(dashboardState, dashboardViewModel::onIntent)
     }
     dashboardState.deletingMeal?.let { meal ->
         ConfirmDeleteMealSheet(

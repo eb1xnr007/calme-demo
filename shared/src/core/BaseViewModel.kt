@@ -9,7 +9,7 @@ abstract class BaseViewModel<State : Any, Intent : Any>(initialState: State) : V
     var uiState by mutableStateOf(initialState)
         private set
 
-    fun onIntent(intent: Intent) {
+    open fun onIntent(intent: Intent) {
         uiState = reduce(uiState, intent)
     }
 

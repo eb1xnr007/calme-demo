@@ -18,9 +18,18 @@ dependencies:
   - $libs.jetbrains.navigation3.ui
   - $libs.jetbrains.material3.adaptive
   - $libs.kotlinx.datetime
+  - $libs.ktor.client.core
+  - $libs.kotlinx.serialization.json
+
+test-dependencies:
+  - $libs.kotlinx.coroutines.test
+
+dependencies@ios:
+  - $libs.ktor.client.darwin
 
 dependencies@android:
   - $compose.uiTooling
+  - $libs.ktor.client.android
 
 settings:
   compose:
